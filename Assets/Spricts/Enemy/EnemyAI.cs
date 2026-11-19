@@ -61,7 +61,7 @@ public class EnemyAI : MonoBehaviour
         // EnemyData に設定されている EXP をプレイヤーに渡す
         if (enemyData != null)
         {
-            PlayerExpController playerExp = FindObjectOfType<PlayerExpController>();
+            PlayerExpController playerExp = FindAnyObjectByType<PlayerExpController>();
             if (playerExp != null)
             {
                 playerExp.GainExp(enemyData.dropExp);

@@ -26,7 +26,7 @@ public class EnemyExpDrop : MonoBehaviour
     private void HandleDeath()
     {
         // プレイヤーをシーンから探してEXPを渡す
-        PlayerExpController playerExp = FindObjectOfType<PlayerExpController>();
+        PlayerExpController playerExp = FindAnyObjectByType<PlayerExpController>();
         if (playerExp != null)
         {
             playerExp.GainExp(dropExp);

@@ -31,7 +31,7 @@ public class DamagePopupManager : MonoBehaviour
             targetCanvas = GetComponentInParent<Canvas>();
             if (targetCanvas == null)
             {
-                targetCanvas = FindFirstObjectByType<Canvas>();
+                targetCanvas = FindAnyObjectByType<Canvas>();
             }
         }
     }

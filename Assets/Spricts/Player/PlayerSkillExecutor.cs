@@ -32,7 +32,7 @@ public class PlayerSkillExecutor : MonoBehaviour
         // 2. Fire1 の押下検知
         if (fire1Action != null && fire1Action.action.WasPressedThisFrame())
         {
-            Debug.Log($"[Debug-Input] Fire1 が押されました。ウィンドウオープン状態: {isMenuOpen}");
+            Debug.Log($"[Debug-Input] Fire1 が押されました。");
 
             if (isMenuOpen)
             {

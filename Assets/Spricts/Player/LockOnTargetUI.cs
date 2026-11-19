@@ -37,7 +37,7 @@ public class LockOnTargetUI : MonoBehaviour
 
         if (lockOnController == null)
         {
-            lockOnController = FindFirstObjectByType<LockOnController>();
+            lockOnController = FindAnyObjectByType<LockOnController>();
         }
     }
 
