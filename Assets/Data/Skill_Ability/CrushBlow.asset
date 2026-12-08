@@ -16,6 +16,6 @@ MonoBehaviour:
   description: "\u76F8\u624B\u306E\u4F53\u52E2\u3092\u5927\u304D\u304F\u5D29\u3059"
   icon: {fileID: 0}
   wpCost: 15
-  damageMultiplier: 0.75
-  breakValue: 10
-  meleeHitboxPrefab: {fileID: 7685040735048101494, guid: 32aac72d3452044499b26f0b7a492b63, type: 3}
+  damageMultiplier: 0.25
+  breakValue: 50
+  meleeHitboxPrefab: {fileID: 7685040735048101494, guid: 8da7d731e08e7ae4bb12f7743e1b341c, type: 3}

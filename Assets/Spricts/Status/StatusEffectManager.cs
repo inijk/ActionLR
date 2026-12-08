@@ -34,6 +34,15 @@ public class StatusEffectManager : MonoBehaviour
             activeEffects.Add(newEffect);
             OnEffectApply(newEffect);
         }
+
+        // StatusEffectManager.cs の ApplyEffect 内で MND（状態異常耐性）を反映する例
+        float finalDuration = duration;
+        if (data.category == EffectCategory.StatusEffect && stats != null && stats.Mind != null)
+        {
+            // 例: 状態異常耐性値 100 で効果時間を半減 (100 / (100 + MND))
+            float resistFactor = 100f / (100f + Mathf.Max(0f, stats.Mind.Value));
+            finalDuration *= resistFactor;
+        }
     }
 
     private void Update()
@@ -69,6 +78,9 @@ public class StatusEffectManager : MonoBehaviour
             case EffectType.DefBoost:
                 stats.Defense.AddModifier(val);
                 break;
+            case EffectType.Exhausted:
+                if (stats != null && stats.ST != null) stats.ST.IsLocked = true;
+                break;
 
             // --- 状態異常 (脆弱など数値変化を伴うもの) ---
             case EffectType.Vulnerable:
@@ -102,9 +114,20 @@ public class StatusEffectManager : MonoBehaviour
             case EffectType.DefBoost:
                 stats.Defense.RemoveModifier(val);
                 break;
+            case EffectType.Exhausted:
+                if (stats != null && stats.ST != null) stats.ST.IsLocked = false;
+                break;
             case EffectType.Vulnerable:
                 stats.Defense.RemoveModifier(-val);
                 break;
         }
+    }
+
+    /// <summary>
+    /// 指定した効果（状態異常・バフ・デバフ）が現在付与されているか確認する
+    /// </summary>
+    public bool HasEffect(EffectType type)
+    {
+        return activeEffects.Exists(e => e.data != null && e.data.effectType == type);
     }
 }

@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponName: BeginningBlade
   description: "\u521D\u671F\u88C5\u5099\u3002\u6271\u3044\u3084\u3059\u3044\u304C\u5A01\u529B\u306F\u304A\u7C97\u672B\u3002"
   weaponIcon: {fileID: 0}
-  fire1Skill: {fileID: 11400000, guid: c848e8e339b1db741a609bec8892ea22, type: 2}
-  fire2Skill: {fileID: 0}
+  fire1Skill: {fileID: 11400000, guid: 2bd87fb8d85200a42bed08d4d60c91db, type: 2}
+  fire2Skill: {fileID: 11400000, guid: c848e8e339b1db741a609bec8892ea22, type: 2}
   settableSkills:
-  - {fileID: 11400000, guid: c848e8e339b1db741a609bec8892ea22, type: 2}
+  - {fileID: 11400000, guid: 2bd87fb8d85200a42bed08d4d60c91db, type: 2}

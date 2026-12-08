@@ -12,7 +12,8 @@ public enum EffectType
     // --- 強化・弱化 (Buffs / Debuffs) ---
     AtkBoost,  // 攻撃力変化
     DefBoost,  // 防御力変化
-    VitBoost   // VIT変化
+    VitBoost,  // VIT変化
+    Exhausted  // バテ (ST消費行動不可)
 }
 
 public enum EffectCategory

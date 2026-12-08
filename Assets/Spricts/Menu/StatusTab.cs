@@ -30,10 +30,16 @@ public class StatusTab : MenuTabBase
             }
 
             // 攻撃力の表示 (EntityStats の Attack ステータスを参照)
+            // StatusTab.cs の RefreshTabContent() 内の paramText 更新部分を差し替え
             if (paramText != null)
-            {   
-                
-                paramText.text = $"ATK: {playerStats.BaseLevels.ATK}\nINT: {playerStats.BaseLevels.INT}\nDEF: {playerStats.BaseLevels.DEF}\nMND: {playerStats.BaseLevels.MND}\nVIT: {playerStats.BaseLevels.VIT}\nDEX: {playerStats.BaseLevels.DEX}";
+            {
+                var lv = playerStats.BaseLevels;
+                var max = playerStats.MaxLevels;
+                paramText.text = $"ATK: {lv.ATK} / {max.maxATK}\n" +
+                                $"DEF: {lv.DEF} / {max.maxDEF}\n" +
+                                $"MND: {lv.MND} / {max.maxMND}\n" +
+                                $"VIT: {lv.VIT} / {max.maxVIT}\n" +
+                                $"SPD: {lv.SPD} / {max.maxSPD}";
             }
         }
         // EXPの表示

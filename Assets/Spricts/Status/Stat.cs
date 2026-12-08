@@ -28,7 +28,11 @@ public class ResourceGauge
     public float CurrentValue { get; private set; }
     public Stat MaxStat { get; private set; }
 
+    // 消費ロックフラグ（バテ状態などで true にすると Consume がすべて false になる）
+    public bool IsLocked { get; set; } = false;
+
     public event Action<float, float> OnValueChanged;
+    public event Action OnDepleted; // 値が 0 以下になった瞬間に発火するイベント
 
     public ResourceGauge(Stat maxStat)
     {
@@ -39,18 +43,39 @@ public class ResourceGauge
     public void Initialize()
     {
         CurrentValue = MaxStat.Value;
+        IsLocked = false;
         OnValueChanged?.Invoke(CurrentValue, MaxStat.Value);
     }
 
-    // ダメージ / 消費処理（大きなダメージでも0に落として実行）
+    /// <summary>
+    /// リソース消費処理（ST・WP用）
+    /// ロック中や残量不足時は false を返す。残量不足でも端数分は消費し 0 にして枯渇イベントを発火する。
+    /// </summary>
     public bool Consume(float amount)
     {
-        if (amount <= 0f) return false;
+        if (IsLocked) return false;
+        if (amount <= 0f) return true;
 
-        // 現HPを超えるダメージが来ても 0 で固定（クランプ）して減算
+        // 残量不足の場合：端数をすべて 0 にして枯渇を通知し、行動自体は失敗(false)とする
+        if (CurrentValue < amount)
+        {
+            if (CurrentValue > 0f)
+            {
+                CurrentValue = 0f;
+                OnValueChanged?.Invoke(CurrentValue, MaxStat.Value);
+                OnDepleted?.Invoke();
+            }
+            return false;
+        }
+
         CurrentValue = Mathf.Max(0f, CurrentValue - amount);
         OnValueChanged?.Invoke(CurrentValue, MaxStat.Value);
-        
+
+        if (CurrentValue <= 0f)
+        {
+            OnDepleted?.Invoke();
+        }
+
         return true;
     }
 

@@ -79,14 +79,23 @@ public class PlayerMovement : MonoBehaviour
     // -------------------------------------------------------------
     private void TryPerformBlink()
     {
-        // 1. Blink用のスタミナを消費できるかチェック
-        if (playerStats.ST.Consume(blinkStaminaCost))
+        // SPDが0（移動不可）の場合はブリンクを発動させない
+        if (playerStats == null || playerStats.GetMoveSpeedMultiplier() <= 0f)
+        {
+            return;
+        }
+
+        // SPD(>=1)に応じたST消費効率を適用
+        float actualBlinkCost = blinkStaminaCost * playerStats.GetStaminaCostMultiplier();
+
+        // 1. Blink用のスタミナを消費できるかチェック（バテ中はST.Consumeが自動でfalseを返す）
+        if (playerStats.ST.Consume(actualBlinkCost))
         {
             // 2. Blink開始処理
             isBlinking = true;
             blinkTimer = blinkDuration;
 
-            // ★修正: 8方向変換(Get8WayDirection)を使わず、360度アナログ入力をそのまま使用
+            // 8方向変換(Get8WayDirection)を使わず、360度アナログ入力をそのまま使用
             if (moveInput != Vector2.zero)
             {
                 // スティックが倒されている方向へ（長さ1に正規化）
@@ -100,7 +109,7 @@ public class PlayerMovement : MonoBehaviour
         }
         else
         {
-            Debug.Log("スタミナが足りません！");
+            Debug.Log("スタミナが足りないか、バテ状態です！");
         }
     }
 
@@ -111,10 +120,20 @@ public class PlayerMovement : MonoBehaviour
     // -------------------------------------------------------------
     private void FixedUpdate()
     {
+        // SPDに依存する移動速度倍率（0:移動不可, 0~1:速度低下, 1以上:等倍1.0）
+        float speedMult = playerStats != null ? playerStats.GetMoveSpeedMultiplier() : 1f;
+
         // 1. Blink中の処理
         if (isBlinking)
         {
-            rb.linearVelocity = blinkDirection * blinkSpeed;
+            if (speedMult <= 0f)
+            {
+                isBlinking = false;
+                rb.linearVelocity = Vector2.zero;
+                return;
+            }
+
+            rb.linearVelocity = blinkDirection * (blinkSpeed * speedMult);
             
             blinkTimer -= Time.fixedDeltaTime;
             if (blinkTimer <= 0f)
@@ -128,21 +147,35 @@ public class PlayerMovement : MonoBehaviour
         // 2. 長押しダッシュ中の処理
         if (isContinuousDashing)
         {
-            if (playerStats.ST.Consume(dashStaminaCostPerSec * Time.fixedDeltaTime))
+            // SPDが0（移動不可）ならダッシュ解除
+            if (speedMult <= 0f)
             {
-                // ★ moveInput が 360度の方向をそのまま保持しているため、全方位に滑らかにダッシュします
-                rb.linearVelocity = moveInput * (moveSpeed * dashSpeedMultiplier);
+                isContinuousDashing = false;
+                rb.linearVelocity = Vector2.zero;
+                return;
+            }
+
+            // 移動入力中のみスタミナを消費（SPD>=1で消費効率改善、バテ中はConsumeがfalseを返す）
+            float stCostMult = playerStats.GetStaminaCostMultiplier();
+            float actualDashCost = (moveInput != Vector2.zero)
+                ? dashStaminaCostPerSec * stCostMult * Time.fixedDeltaTime
+                : 0f;
+
+            if (actualDashCost <= 0f || playerStats.ST.Consume(actualDashCost))
+            {
+                // moveInput が 360度の方向をそのまま保持しているため、全方位に滑らかにダッシュします
+                rb.linearVelocity = moveInput * (moveSpeed * dashSpeedMultiplier * speedMult);
             }
             else
             {
                 isContinuousDashing = false;
-                rb.linearVelocity = moveInput * moveSpeed;
+                rb.linearVelocity = moveInput * (moveSpeed * speedMult);
             }
             return;
         }
 
-        // 3. 通常移動（★ 360度アナログ自由移動）
-        rb.linearVelocity = moveInput * moveSpeed;
+        // 3. 通常移動（360度アナログ自由移動）
+        rb.linearVelocity = moveInput * (moveSpeed * speedMult);
     }
     /// <summary>
     /// 入力ベクトルを8方向にスナップ（補正）するメソッド
