@@ -6,17 +6,18 @@ public class MeleeHitbox : MonoBehaviour
     [SerializeField] private float lifeTime = 0.2f; // 斬撃の持続時間
     private EntityStats attackerStats;
     private float damageMultiplier = 1.0f; // ダメージ倍率
-    private float breakValue = 0f;         // 与えるブレイク値
+    private float breakValue = 0f; // 与えるブレイク値
+    private List<SkillEffectEntry> onHitEffects;
 
     // 同一対象への重複ヒット防止用
     private HashSet<Collider2D> hitTargets = new HashSet<Collider2D>();
 
-    // ★ 引数に breakVal（与えるブレイク値）を追加
-    public void Setup(EntityStats stats, float multiplier = 1.0f, float breakVal = 0f)
+    public void Setup(EntityStats stats, float multiplier = 1.0f, float breakVal = 0f, List<SkillEffectEntry> effects = null)
     {
         attackerStats = stats;
         damageMultiplier = multiplier;
         breakValue = breakVal;
+        onHitEffects = effects;
         Destroy(gameObject, lifeTime); // 指定時間後に消滅
     }
 
@@ -58,6 +59,18 @@ public class MeleeHitbox : MonoBehaviour
             if (breakController != null && breakValue > 0f)
             {
                 breakController.AddBreakValue(breakValue);
+            }
+
+            // 状態異常・デバフの付与（確率＆MND耐性は StatusEffectManager 側で自動計算）
+            if (onHitEffects != null && other.TryGetComponent<StatusEffectManager>(out var targetEffectManager))
+            {
+                foreach (var entry in onHitEffects)
+                {
+                    if (entry != null && !entry.applyToSelf)
+                    {
+                        targetEffectManager.TryApplyEffect(entry);
+                    }
+                }
             }
         }
     }

@@ -1,3 +1,5 @@
+using UnityEngine;
+
 [System.Serializable]
 public class ActiveEffect
 {
@@ -8,14 +10,27 @@ public class ActiveEffect
     public ActiveEffect(StatusEffectData data, int level, float duration)
     {
         this.data = data;
-        this.currentLevel = UnityEngine.Mathf.Clamp(level, 1, data.maxLevel);
+        this.currentLevel = Mathf.Clamp(level, 1, data.maxLevel);
         this.duration = duration;
     }
 
-    // Lvに応じた効果量を取得
-    public float GetCurrentValue()
+    // Lvに応じた毎秒DoT値を取得
+    public float GetDotValue()
     {
-        int index = UnityEngine.Mathf.Clamp(currentLevel - 1, 0, data.valuePerLevel.Length - 1);
-        return data.valuePerLevel[index];
+        if (data == null || data.dotPerSecondPerLevel == null || data.dotPerSecondPerLevel.Length == 0)
+            return 0f;
+
+        int index = Mathf.Clamp(currentLevel - 1, 0, data.dotPerSecondPerLevel.Length - 1);
+        return data.dotPerSecondPerLevel[index];
+    }
+
+    // Lvに応じた特定ステータスの変動量を取得
+    public float GetStatModValue(StatModifierEntry entry)
+    {
+        if (entry.valuePerLevel == null || entry.valuePerLevel.Length == 0)
+            return 0f;
+
+        int index = Mathf.Clamp(currentLevel - 1, 0, entry.valuePerLevel.Length - 1);
+        return entry.valuePerLevel[index];
     }
 }

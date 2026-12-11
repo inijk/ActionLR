@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 7615314241240486971}
   - component: {fileID: -2855034522128354234}
   - component: {fileID: 277700287130735996}
+  - component: {fileID: 1380700502679086816}
   m_Layer: 7
   m_Name: EnemySample
   m_TagString: Enemy
@@ -51,13 +52,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11eb04715b1fb99409e324629bfa8a66, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EntityStats
+  maxLevels:
+    maxATK: 9
+    maxDEF: 9
+    maxMND: 9
+    maxVIT: 9
+    maxSPD: 9
   baseLevels:
     ATK: 2
-    INT: 1
     DEF: 0
     MND: 0
     VIT: 1
-    DEX: 0
+    SPD: 0
+  baseMaxST: 100
+  baseSTRecoveryRate: 15
+  exhaustedEffectData: {fileID: 0}
+  exhaustedDuration: 4
   maxWp:
     baseValue: 0
 --- !u!114 &1865991306137606272
@@ -259,3 +269,15 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1380700502679086816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 950554824660912988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a820de55f9ed99947977daeadcdaf8d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectManager

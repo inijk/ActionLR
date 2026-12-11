@@ -8,20 +8,20 @@ public class MeleeSkillData : SkillData
 
     public override void Execute(Transform parentTransform, Vector2 aimDirection, EntityStats userStats)
     {
+        ApplySelfEffects(userStats);
+
         if (meleeHitboxPrefab == null || parentTransform == null) return;
 
-        // parentTransform (AttackPoint) の位置・回転に合わせて、その子要素として生成
         GameObject hitboxObj = Instantiate(
-            meleeHitboxPrefab, 
-            parentTransform.position, 
-            parentTransform.rotation, 
-            parentTransform // 子要素化
+            meleeHitboxPrefab,
+            parentTransform.position,
+            parentTransform.rotation,
+            parentTransform
         );
 
         if (hitboxObj.TryGetComponent<MeleeHitbox>(out var hitbox))
         {
-            // ※Hitbox側をブレイク値対応にする場合は breakValue も渡せます
-            hitbox.Setup(userStats, damageMultiplier, breakValue);
+            hitbox.Setup(userStats, damageMultiplier, breakValue, statusEffects);
         }
     }
 }
